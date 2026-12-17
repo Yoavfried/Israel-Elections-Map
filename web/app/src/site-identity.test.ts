@@ -21,8 +21,10 @@ describe('site identity', () => {
     const privacy = await readFile(resolve(process.cwd(), 'public/privacy.html'), 'utf8')
     const icon = await readFile(resolve(process.cwd(), 'public/favicon.svg'), 'utf8')
 
-    expect(html).toContain('<link rel="icon" href="/favicon.svg" type="image/svg+xml" />')
-    expect(privacy).toContain('<link rel="icon" href="./favicon.svg" type="image/svg+xml" />')
-    expect(icon).toContain('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">')
+    expect(html).toContain('<link rel="icon" href="/favicon.svg?v=20261217" type="image/svg+xml" />')
+    expect(privacy).toContain('<link rel="icon" href="./favicon.svg?v=20261217" type="image/svg+xml" />')
+    expect(icon).toContain('viewBox="0 0 128 128"')
+    expect(icon).toContain('aria-label="yf. — Yoav Fried"')
+    expect(icon).not.toContain('#ff3045')
   })
 })
