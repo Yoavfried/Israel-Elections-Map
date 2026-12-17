@@ -1,6 +1,8 @@
 import { CodeXml, House, Languages, Shield } from 'lucide-react'
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import { AccessibilityWidget } from './components/AccessibilityWidget'
+import { BasemapSelector } from './components/BasemapSelector'
+import { PartyMapDisplaySelector } from './components/PartyMapDisplaySelector'
 import { ControlPanel } from './components/ControlPanel'
 import { CoalitionPanel } from './components/CoalitionPanel'
 import { DetailsPanel } from './components/DetailsPanel'
@@ -22,6 +24,7 @@ import {
 } from './data/client'
 import type { AddressSearchMatch } from './domain/addressSearch'
 import { coalitionDefinition } from './config/coalitions'
+import type { MapCamera } from './config/mapCamera'
 import { coalitionVoteShareUpperBound } from './domain/coalitionMap'
 import type {
   AppCatalog,
@@ -62,6 +65,10 @@ export default function App() {
   )
   const [catalogState, setCatalogState] = useState<Loadable<AppCatalog>>({ status: 'loading' })
   const headerRef = useRef<HTMLElement>(null)
+  const mapCameraRef = useRef<MapCamera | null>(null)
+  const sidebarRailRef = useRef<HTMLDivElement>(null)
+  const revealedSelectionRef = useRef(-1)
+  const [selectionReveal, setSelectionReveal] = useState(0)
   const [resultsState, setResultsState] = useState<Loadable<ElectionResults>>({ status: 'loading' })
   const [nationalResultsState, setNationalResultsState] = useState<Loadable<NationalResults>>({
     status: 'loading',
@@ -238,6 +245,25 @@ export default function App() {
     [results],
   )
   const selectedRecord = selectedId ? resultsById.get(selectedId) ?? null : null
+  useEffect(() => {
+    if (window.innerWidth >= 1000) sidebarRailRef.current?.scrollTo({ top: 0 })
+  }, [activeView])
+
+  useEffect(() => {
+    if (!selectedId || !isGeographicView || !results || window.innerWidth < 1000 || revealedSelectionRef.current === selectionReveal) return
+    const frame = window.requestAnimationFrame(() => {
+      const rail = sidebarRailRef.current
+      const panel = rail?.querySelector<HTMLElement>('.details-panel')
+      if (!rail || !panel) return
+      const top = panel.getBoundingClientRect().top - rail.getBoundingClientRect().top + rail.scrollTop
+      rail.scrollTo({
+        top: Math.max(0, top),
+        behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+      })
+      revealedSelectionRef.current = selectionReveal
+    })
+    return () => window.cancelAnimationFrame(frame)
+  }, [activeView, isGeographicView, results, selectedId, selectionReveal])
   const searchIndex =
     searchState.status === 'ready' && searchState.data.electionId === electionId
       ? searchState.data
@@ -518,6 +544,7 @@ export default function App() {
     setFocusRequest(null)
   }
   const handleMapSelect = (id: string | null) => {
+    if (id) setSelectionReveal((current) => current + 1)
     setSelectedId(id)
     setSelectedSearchItem(
       id
@@ -530,6 +557,7 @@ export default function App() {
     setFocusRequest(null)
   }
   const handleSearchSelect = (item: GeographySearchItem) => {
+    setSelectionReveal((current) => current + 1)
     setSelectedId(item.id)
     setSelectedSearchItem(item)
     setSelectedAddress(null)
@@ -543,6 +571,7 @@ export default function App() {
     }
   }
   const handleAddressSearchSelect = (match: AddressSearchMatch) => {
+    setSelectionReveal((current) => current + 1)
     setSelectedId(match.area.id)
     setSelectedSearchItem(match.area)
     setSelectedAddress(match)
@@ -606,45 +635,8 @@ export default function App() {
           </button>
         </div>
         </div>
-        <div data-map-header-controls>
-          <PrimaryTabs
-            activeView={activeView}
-            language={language}
-            onChange={handleViewChange}
-          />
-          <div className="map-secondary-actions">
-          <AccessibilityWidget language={language} />
-          <a
-            className="header-icon-link"
-            href={`${import.meta.env.BASE_URL}privacy.html?lang=${language}`}
-            aria-label={translate(language, 'privacyAction')}
-            title={translate(language, 'privacyAction')}
-          >
-            <Shield size={19} strokeWidth={2} aria-hidden="true" />
-          </a>
-          <MobileMenu
-            language={language}
-            activeView={activeView}
-            elections={catalog.elections}
-            geographyModes={catalog.geographyModes}
-            electionId={electionId}
-            geographyMode={geographyMode}
-            basemapMode={basemapMode}
-            partyMapDisplayMode={partyMapDisplayMode}
-            parties={partyMapParties}
-            selectedPartyId={effectivePartyId}
-            firstPartyId={effectiveComparisonFirstId}
-            secondPartyId={effectiveComparisonSecondId}
-            onViewChange={handleViewChange}
-            onElectionChange={handleElectionChange}
-            onGeographyModeChange={handleGeographyChange}
-            onBasemapModeChange={handleBasemapChange}
-            onPartyMapDisplayModeChange={setPartyMapDisplayMode}
-            onPartyChange={setSelectedPartyId}
-            onFirstPartyChange={handleComparisonFirstChange}
-            onSecondPartyChange={handleComparisonSecondChange}
-          />
-          </div>
+        <div data-map-header-controls className="mobile-header-toolbar">
+          <span aria-hidden="true" className="mobile-header-toolbar__space" />
         </div>
       </header>
 
@@ -657,6 +649,8 @@ export default function App() {
           {resultsState.status === 'ready' && results ? (
             <Suspense fallback={<LoadingState language={language} kind="map" />}>
               <MapCanvas
+                initialCamera={mapCameraRef.current}
+                onCameraChange={(camera) => { mapCameraRef.current = camera }}
                 language={language}
                 geographyMode={geographyMode}
                 geometryUrl={resolveDataUrl(selectedGeography.geometryUrl)}
@@ -696,7 +690,6 @@ export default function App() {
                 coalition={coalitionPresentation}
                 basemapMode={basemapMode}
                 onBasemapModeChange={handleBasemapChange}
-                onPartyMapDisplayModeChange={setPartyMapDisplayMode}
                 onSelect={handleMapSelect}
               />
             </Suspense>
@@ -709,7 +702,51 @@ export default function App() {
             <LoadingState language={language} />
           )}
 
-          <div className="left-rail">
+        </div>
+        <aside className="map-sidebar" data-map-sidebar aria-labelledby="map-sidebar-title">
+          <div className="sidebar-heading">
+            <div className="sidebar-heading__copy">
+              <p>{translate(language, 'appSubtitle')}</p>
+              <h2 id="map-sidebar-title">{translate(language, 'sidebarTitle')}</h2>
+            </div>
+          <div className="map-secondary-actions sidebar-utilities">
+          <AccessibilityWidget language={language} />
+          <a
+            className="header-icon-link"
+            href={`${import.meta.env.BASE_URL}privacy.html?lang=${language}`}
+            aria-label={translate(language, 'privacyAction')}
+            title={translate(language, 'privacyAction')}
+          >
+            <Shield size={19} strokeWidth={2} aria-hidden="true" />
+          </a>
+          <MobileMenu
+            language={language}
+            activeView={activeView}
+            elections={catalog.elections}
+            geographyModes={catalog.geographyModes}
+            electionId={electionId}
+            geographyMode={geographyMode}
+            basemapMode={basemapMode}
+            partyMapDisplayMode={partyMapDisplayMode}
+            parties={partyMapParties}
+            selectedPartyId={effectivePartyId}
+            firstPartyId={effectiveComparisonFirstId}
+            secondPartyId={effectiveComparisonSecondId}
+            onViewChange={handleViewChange}
+            onElectionChange={handleElectionChange}
+            onGeographyModeChange={handleGeographyChange}
+            onBasemapModeChange={handleBasemapChange}
+            onPartyMapDisplayModeChange={setPartyMapDisplayMode}
+            onPartyChange={setSelectedPartyId}
+            onFirstPartyChange={handleComparisonFirstChange}
+            onSecondPartyChange={handleComparisonSecondChange}
+          />
+          </div>
+          </div>
+          <div className="sidebar-navigation">
+            <PrimaryTabs activeView={activeView} language={language} onChange={handleViewChange} />
+          </div>
+          <div className="left-rail" ref={sidebarRailRef}>
             <ControlPanel
               language={language}
               elections={catalog.elections}
@@ -719,6 +756,22 @@ export default function App() {
               onElectionChange={handleElectionChange}
               onGeographyModeChange={handleGeographyChange}
             />
+            <section className="sidebar-map-options" aria-label={translate(language, 'mapOptions')}>
+              <label className="sidebar-control-label">{translate(language, 'basemapLabel')}</label>
+              <BasemapSelector language={language} mode={basemapMode} onChange={handleBasemapChange} />
+              {activeView === 'party-map' ? (
+                <>
+                  <label className="sidebar-control-label">{translate(language, 'partyMapDisplay')}</label>
+                  <PartyMapDisplaySelector language={language} mode={partyMapDisplayMode} onChange={setPartyMapDisplayMode} />
+                </>
+              ) : null}
+            </section>
+            {activeView === 'national' ? (
+              <div className="sidebar-national-copy">
+                <h3>{selectedElection.label[language]}</h3>
+                <p>{translate(language, 'nationalResultsSubtitle')}</p>
+              </div>
+            ) : null}
             {activeView === 'party-map' ? (
               <PartyMapPanel
                 language={language}
@@ -794,7 +847,7 @@ export default function App() {
               onClose={selectedId ? clearMapSelection : undefined}
             />
           </div>
-        </div>
+        </aside>
         {activeView === 'national' ? (
           <NationalResultsScreen
             language={language}

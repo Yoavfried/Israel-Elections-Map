@@ -12,8 +12,9 @@ clean link. Saved election, geography, and basemap preferences still apply.
 
 The map shares a compact black header with the Knesset and Walking Distance
 maps: project title on the physical left, then Home, Source, and Language
-actions on the physical right. Its five views, accessibility, privacy, and
-mobile-menu controls remain available in the secondary toolbar. Election data,
+actions on the physical right. On desktop, its five views, filters, search,
+results, accessibility and privacy use a flush right sidebar. Below 1000px, a
+compact secondary toolbar retains the menu, accessibility and privacy controls. Election data,
 party colors, and the map's analytical behavior are unchanged by this header.
 
 The map includes offline election-aware search across Hebrew and English

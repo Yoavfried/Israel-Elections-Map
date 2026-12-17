@@ -1,27 +1,11 @@
-@font-face {
-  font-family: Manrope;
-  src: url('/map-manrope-regular.ttf') format('truetype');
-  font-style: normal;
-  font-weight: 400;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: Manrope;
-  src: url('/map-header-manrope.ttf') format('truetype');
-  font-style: normal;
-  font-weight: 600;
-  font-display: swap;
-}
-
 :root {
   color-scheme: dark;
   color: #f1f0ed;
   background: #090909;
-  --font-family: Manrope, "Segoe UI", Arial, sans-serif;
-  --font-size-small: 0.75rem;
-  --font-size-body: 0.875rem;
-  --font-size-large: 1.25rem;
+  --font-family: var(--map-ui-font, Manrope, Heebo, "Segoe UI", sans-serif);
+  --font-size-small: var(--map-label-size, 12px);
+  --font-size-body: var(--map-body-size, 14px);
+  --font-size-large: var(--map-section-size, 22px);
   font-family: var(--font-family);
   font-synthesis: none;
   text-rendering: optimizeLegibility;
@@ -1765,7 +1749,7 @@ select:focus-visible {
   }
 }
 
-@media (max-width: 800px) {
+@media (max-width: 999px) {
   .app-header {
     grid-template-columns: 42px minmax(0, 1fr);
     grid-template-rows: auto;
@@ -2450,7 +2434,7 @@ select:focus-visible {
 .map-secondary-actions .accessibility-slot { flex: 0 0 42px; }
 .map-secondary-actions > .header-icon-link { display: inline-flex; align-items: center; justify-content: center; color: inherit; border-color: #454545; }
 .map-secondary-actions > .header-icon-link:hover { color: #fff; background: #232323; }
-@media (max-width: 800px) {
+@media (max-width: 999px) {
   [data-map-header-controls] { justify-content: flex-end; }
   [data-map-header-controls] .primary-tabs { display: none; }
   .map-secondary-actions .mobile-menu__trigger { color: #ededdf; border-color: #454545; background: #191919; }
@@ -2490,7 +2474,7 @@ select option, select optgroup { color: var(--ink); background: #202020; }
 .app-shell .maplibregl-popup-anchor-bottom .maplibregl-popup-tip { border-top-color: #171717; }
 .app-shell .maplibregl-popup-anchor-top .maplibregl-popup-tip { border-bottom-color: #171717; }
 
-@media (max-width: 800px) {
+@media (max-width: 999px) {
   .mobile-menu__panel { background: #101010; }
   .mobile-menu__scrim { background: rgba(0, 0, 0, .65); }
   .geography-search:not(.geography-search--mobile-open) { background: transparent; border: 0; }

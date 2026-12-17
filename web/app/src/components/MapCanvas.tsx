@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { FeatureCollection, Point } from 'geojson'
 import maplibregl from 'maplibre-gl'
+import { Expand } from 'lucide-react'
 import type {
   CircleLayerSpecification,
   FillLayerSpecification,
@@ -10,7 +11,9 @@ import type {
   Map as MapLibreMap,
 } from 'maplibre-gl'
 import 'maplibre-gl/dist/maplibre-gl.css'
-import { basemapStyle, isBasemapTextLayer, MAP_CONTEXT_ATTRIBUTION, neutralBasemap } from '../config/basemaps'
+import { basemapStyle, isBasemapTextLayer, neutralBasemap } from '../config/basemaps'
+import { initialMapCamera, selectionCameraPadding } from '../config/mapCamera'
+import type { MapCamera } from '../config/mapCamera'
 import { ensureRtlTextSupport } from '../config/rtlText'
 import {
   buildBackgroundPolygonVisibilityFilter,
@@ -42,8 +45,7 @@ import type {
   ResultRecord,
 } from '../domain/schemas'
 import { translate } from '../i18n/translations'
-import { BasemapSelector } from './BasemapSelector'
-import { PartyMapDisplaySelector } from './PartyMapDisplaySelector'
+import { MapCredits } from './MapCredits'
 
 const SOURCE_ID = 'election-geographies'
 const MARKER_SOURCE_ID = 'election-geography-markers'
@@ -99,6 +101,8 @@ interface PartyMapPresentation {
 }
 
 interface MapCanvasProps {
+  initialCamera: MapCamera | null
+  onCameraChange: (camera: MapCamera) => void
   language: Language
   geographyMode: GeographyMode
   geometryUrl: string
@@ -135,7 +139,6 @@ interface MapCanvasProps {
   } | null
   basemapMode: BasemapMode
   onBasemapModeChange: (mode: BasemapMode) => void
-  onPartyMapDisplayModeChange: (mode: PartyMapDisplayMode) => void
   onSelect: (id: string | null) => void
 }
 
@@ -152,6 +155,8 @@ interface PartyCircleProperties {
 }
 
 export default function MapCanvas({
+  initialCamera,
+  onCameraChange,
   language,
   geographyMode,
   geometryUrl,
@@ -172,17 +177,17 @@ export default function MapCanvas({
   coalition,
   basemapMode,
   onBasemapModeChange,
-  onPartyMapDisplayModeChange,
   onSelect,
 }: MapCanvasProps) {
   const containerRef = useRef<HTMLDivElement>(null)
   const mapRef = useRef<MapLibreMap | null>(null)
+  const onCameraChangeRef = useRef(onCameraChange)
   const onSelectRef = useRef(onSelect)
   const onBasemapModeChangeRef = useRef(onBasemapModeChange)
   const activeBasemapModeRef = useRef(basemapMode)
   const remoteStyleTimerRef = useRef<number | null>(null)
-  const attributionControlRef = useRef<maplibregl.AttributionControl | null>(null)
   const addressMarkerRef = useRef<maplibregl.Marker | null>(null)
+  const focusedRequestRef = useRef<typeof focusRequest>(null)
   const basemapLabelFiltersRef = useRef(new Map<string, FilterSpecification | null>())
   const recordsByIdRef = useRef(new Map<string, ResultRecord>())
   const selectableGeographyIdsRef = useRef(new Set<string>())
@@ -194,6 +199,7 @@ export default function MapCanvas({
   const recordsById = useMemo(() => new Map(records.map((record) => [record.id, record])), [records])
 
   onSelectRef.current = onSelect
+  onCameraChangeRef.current = onCameraChange
   onBasemapModeChangeRef.current = onBasemapModeChange
   recordsByIdRef.current = recordsById
   selectableGeographyIdsRef.current = new Set(selectableGeographyIds)
@@ -215,8 +221,7 @@ export default function MapCanvas({
     try {
       const map = new maplibregl.Map({
         container: containerRef.current,
-        center: [35.05, 31.55],
-        zoom: 6.4,
+        ...(initialCamera ?? initialMapCamera(window.innerWidth)),
         minZoom: 5.4,
         maxZoom: 15,
         attributionControl: false,
@@ -224,13 +229,14 @@ export default function MapCanvas({
         pitchWithRotate: false,
       })
       mapRef.current = map
-      map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'bottom-right')
-      const attributionControl = new maplibregl.AttributionControl({
-        compact: true,
-        customAttribution: MAP_CONTEXT_ATTRIBUTION,
+      map.on('moveend', () => {
+        const center = map.getCenter()
+        onCameraChangeRef.current({ center: [center.lng, center.lat], zoom: map.getZoom() })
       })
-      map.addControl(attributionControl, 'bottom-left')
-      attributionControlRef.current = attributionControl
+      map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'bottom-right')
+      const resizeObserver = new ResizeObserver(() => map.resize())
+      resizeObserver.observe(containerRef.current)
+      map.once('remove', () => resizeObserver.disconnect())
       if (isRemoteBasemap(activeBasemapModeRef.current)) {
         remoteStyleTimerRef.current = window.setTimeout(() => {
           if (isRemoteBasemap(activeBasemapModeRef.current)) {
@@ -266,9 +272,13 @@ export default function MapCanvas({
       clearRemoteStyleTimer(remoteStyleTimerRef)
       addressMarkerRef.current?.remove()
       addressMarkerRef.current = null
+      const map = mapRef.current
+      if (map) {
+        const center = map.getCenter()
+        onCameraChangeRef.current({ center: [center.lng, center.lat], zoom: map.getZoom() })
+      }
       mapRef.current?.remove()
       mapRef.current = null
-      attributionControlRef.current = null
     }
   }, [])
 
@@ -283,16 +293,6 @@ export default function MapCanvas({
     setMapError(null)
     clearRemoteStyleTimer(remoteStyleTimerRef)
 
-    if (attributionControlRef.current) {
-      map.removeControl(attributionControlRef.current)
-      attributionControlRef.current = null
-    }
-    const attributionControl = new maplibregl.AttributionControl({
-      compact: true,
-      customAttribution: MAP_CONTEXT_ATTRIBUTION,
-    })
-    map.addControl(attributionControl, 'bottom-left')
-    attributionControlRef.current = attributionControl
     if (basemapMode === 'vector') {
       void ensureRtlTextSupport(maplibregl).catch(() => {
         if (activeBasemapModeRef.current === 'vector') {
@@ -734,7 +734,6 @@ export default function MapCanvas({
     }
     map.addLayer(markerLayer)
     map.addLayer(partyCircleLayer, basemapLabelAnchor)
-    map.fitBounds(bounds, { padding: 36, duration: 0 })
 
     const handleClick = (event: maplibregl.MapLayerMouseEvent) => {
       const id = featureId(event)
@@ -960,17 +959,21 @@ export default function MapCanvas({
 
   useEffect(() => {
     const map = mapRef.current
+    if (!focusRequest) {
+      focusedRequestRef.current = null
+      return
+    }
     if (!map || !mapReady || !focusRequest || !map.getSource(SOURCE_ID)) {
       return
     }
+    if (focusedRequestRef.current === focusRequest) return
+    focusedRequestRef.current = focusRequest
 
-    const containerWidth = containerRef.current?.clientWidth ?? 0
-    const wideLayout = containerWidth >= 800
+    const mapHeight = containerRef.current?.clientHeight ?? 600
+    const resultSheetHeight = document.querySelector('.map-sidebar .details-panel--result, .map-sidebar .details-panel--no-result')?.getBoundingClientRect().height ?? 0
     map.resize()
     map.fitBounds(focusRequest.bounds, {
-      padding: wideLayout
-        ? { top: 68, right: 56, bottom: 68, left: Math.min(540, containerWidth * 0.42) }
-        : { top: 250, right: 28, bottom: 52, left: 28 },
+      padding: selectionCameraPadding(window.innerWidth, mapHeight, resultSheetHeight),
       duration: 550,
       maxZoom: geographyMode === 'statistical-area' ? 13 : 11,
     })
@@ -1017,18 +1020,16 @@ export default function MapCanvas({
       aria-label={translate(language, 'mapLabel')}
     >
       <div ref={containerRef} className="map-canvas__viewport" />
-      <BasemapSelector
-        language={language}
-        mode={basemapMode}
-        onChange={onBasemapModeChange}
-      />
-      {partyMap ? (
-        <PartyMapDisplaySelector
-          language={language}
-          mode={partyMap.displayMode}
-          onChange={onPartyMapDisplayModeChange}
-        />
-      ) : null}
+      <button
+        type="button"
+        className="map-reset-button"
+        aria-label={translate(language, 'wholeMap')}
+        title={translate(language, 'wholeMap')}
+        onClick={() => mapRef.current?.fitBounds(bounds, { padding: 36, duration: 550 })}
+      >
+        <Expand size={19} strokeWidth={2} aria-hidden="true" />
+      </button>
+      <MapCredits />
     </div>
   )
 }

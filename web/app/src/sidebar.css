@@ -1,0 +1,89 @@
+/* Election workspace: one persistent sidebar, with a map-first compact layout. */
+.mobile-header-toolbar__space { display:block; width:1px; height:42px; }
+.sidebar-heading__copy p { margin:0 0 6px; color:var(--muted); font-size:var(--font-size-small); line-height:1.45; }
+.sidebar-heading__copy h2 { margin:0; font-size:var(--font-size-large); font-weight:600; line-height:1.25; letter-spacing:-.35px; }
+.sidebar-heading { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+.sidebar-utilities { flex:0 0 auto; display:flex; align-items:center; gap:8px; direction:ltr; }
+.sidebar-control-label { color:var(--muted); font-size:var(--font-size-small); font-weight:600; }
+.sidebar-national-copy h3 { margin:0 0 8px; font-size:16px; font-weight:600; }
+.sidebar-national-copy p { margin:0; color:var(--muted); line-height:1.6; }
+.app-shell[data-language="he"] .map-sidebar { direction:rtl; text-align:right; }
+.app-shell[data-language="he"] .sidebar-heading__copy { direction:rtl; }
+.map-reset-button { position:absolute; z-index:6; top:16px; left:16px; display:grid; place-items:center; width:42px; height:42px; border:1px solid #494949; border-radius:6px; color:var(--ink); background:#171717ed; box-shadow:0 4px 18px #0005; cursor:pointer; }
+.map-reset-button:hover { background:#303030; }
+.map-reset-button:focus-visible { outline:2px solid var(--ink); outline-offset:3px; }
+.app-shell .maplibregl-ctrl-bottom-right { inset-block-end:var(--map-credits-height); }
+.app-shell .maplibregl-ctrl-attrib { display:none; }
+
+@media(min-width:1000px) {
+  .app-shell [data-map-header-controls] { display:none; }
+  .app-shell .app-content { grid-template-columns:minmax(0,1fr) var(--map-sidebar-width); grid-template-rows:minmax(0,1fr); direction:ltr; }
+  .app-shell .map-stage, .app-shell .national-results-screen { grid-area:1 / 1; }
+  .app-shell .map-sidebar { grid-area:1 / 2; display:flex; flex-direction:column; overflow:hidden; background:var(--paper-solid); }
+  .sidebar-heading { flex:0 0 auto; padding:22px 20px 18px; border-bottom:1px solid var(--line); }
+  .sidebar-heading__copy { min-width:0; }
+  .sidebar-heading__copy p { max-width:210px; }
+  .sidebar-utilities .mobile-menu { display:none; }
+  .sidebar-utilities > .header-icon-link { display:inline-flex; align-items:center; justify-content:center; width:42px; height:42px; color:var(--ink); border-color:#454545; }
+  .sidebar-navigation { flex:0 0 auto; padding:14px 20px; border-bottom:1px solid var(--line); }
+  .sidebar-navigation .primary-tabs { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; inline-size:100%; min-inline-size:0; border:0; padding:0; border-radius:0; background:none; }
+  .sidebar-navigation .primary-tab { justify-content:flex-start; min-width:0; min-height:44px; padding:8px; border:1px solid var(--line); border-radius:5px; color:var(--muted); font-size:12px; font-weight:600; text-align:start; white-space:normal; }
+  .sidebar-navigation .primary-tab:last-child { grid-column:1/-1; }
+  .sidebar-navigation .primary-tab svg { flex:0 0 17px; }
+  .sidebar-navigation .primary-tab__label { display:inline; }
+  .sidebar-navigation .primary-tab__label-short { display:none; }
+  .sidebar-navigation .primary-tab:hover { color:var(--ink); border-color:#777; background:#202020; }
+  .sidebar-navigation .primary-tab--active { color:var(--ink); background:#303030; border-color:#777; box-shadow:none; }
+  .app-shell .map-sidebar .left-rail { position:static; inset:auto; display:flex; flex:1 1 auto; flex-direction:column; gap:0; width:100%; min-height:0; overflow:auto; pointer-events:auto; scrollbar-color:#606060 #171717; }
+  .app-shell .map-sidebar .left-rail > * { flex:0 0 auto; width:100%; margin:0; padding:18px 20px; border:0; border-bottom:1px solid var(--line); border-radius:0; background:transparent; box-shadow:none; backdrop-filter:none; transform:none; }
+  .app-shell .map-sidebar .left-rail > .details-panel:not(.details-panel--empty) { flex:0 0 auto; min-height:0; overflow:visible; }
+  .map-sidebar .control-panel { display:grid; grid-template-columns:1fr; gap:12px; }
+  .map-sidebar .party-map-field, .map-sidebar .party-comparison-panel > .party-map-field { display:grid; }
+  .map-sidebar .sidebar-map-options { display:grid; gap:8px; }
+  .sidebar-map-options :is(.basemap-selector,.party-map-display-selector) { position:static; inset:auto; display:grid; min-width:0; width:100%; padding:3px; background:#191919; border:1px solid var(--line); border-radius:5px; box-shadow:none; }
+  .sidebar-map-options :is(.basemap-selector,.party-map-display-selector) button { min-height:34px; }
+  .map-sidebar .geography-search { position:relative; z-index:4; display:grid; min-height:0; }
+  .map-sidebar .geography-search__mobile-trigger, .map-sidebar .geography-search__mobile-close { display:none; }
+  .map-sidebar .geography-search > label, .map-sidebar .geography-search__mobile-row { display:block; }
+  .map-sidebar .geography-search__popover { z-index:5; inset-inline:20px; }
+  .map-sidebar .details-scroll-body, .map-sidebar .party-breakdown ol { overflow:visible; max-height:none; padding-inline-end:0; scrollbar-gutter:auto; }
+  .map-sidebar .details-panel--empty { align-items:flex-start; gap:16px; }
+  .map-sidebar .details-panel--empty .selection-marker { margin:4px 0; }
+  .map-sidebar .details-close { display:grid; position:absolute; top:14px; inset-inline-end:14px; width:30px; height:30px; place-items:center; padding:0; border:1px solid var(--line); border-radius:5px; color:var(--ink); background:#202020; cursor:pointer; }
+  .map-sidebar .details-panel--result .details-heading { padding-inline-end:32px; }
+  .map-sidebar .details-heading h2 { font-size:22px; font-weight:600; }
+  .map-sidebar .party-breakdown li { grid-template-columns:10px minmax(38px,.9fr) 7ch minmax(32px,1fr) 5ch; gap:5px; }
+  .app-shell[data-view="national"] .map-sidebar .left-rail > :not(.control-panel):not(.sidebar-national-copy) { display:none; }
+  .app-shell[data-view="national"] .control-panel { grid-template-columns:1fr; }
+  .app-shell[data-view="national"] .control-panel > .field:nth-child(2) { display:none; }
+  .app-shell[data-view="national"] .national-election-field { display:none; }
+  .app-shell .national-results-screen { padding:30px 24px 24px; }
+  .app-shell .national-results-toolbar { min-width:0; }
+  .app-shell .national-results-table { min-inline-size:680px; }
+  .app-shell .national-results-table th, .app-shell .national-results-table td { padding-inline:10px; }
+  .app-shell .national-summary-grid > div { padding:14px 10px; }
+  .app-shell .national-summary-grid strong { font-size:20px; }
+}
+
+@media(max-width:999px) {
+  .app-shell .app-content { display:grid; grid-template-columns:minmax(0,1fr); grid-template-rows:minmax(0,1fr); }
+  .app-shell .map-sidebar { grid-area:1 / 1; position:relative; min-width:0; min-height:0; width:auto; background:transparent; pointer-events:none; overflow:visible; z-index:auto; }
+  .sidebar-heading { display:contents; }
+  .sidebar-heading__copy, .sidebar-navigation, .sidebar-map-options, .sidebar-national-copy { display:none; }
+  .sidebar-utilities { position:fixed; z-index:40; top:calc(var(--map-header-height,140px) - 52px); right:12px; height:42px; margin:0; pointer-events:auto; }
+  .sidebar-utilities > .header-icon-link { display:inline-flex; align-items:center; justify-content:center; width:42px; height:42px; color:var(--ink); border-color:#454545; }
+  .sidebar-utilities .mobile-menu { display:block; }
+  .sidebar-utilities .mobile-menu__trigger { color:var(--ink); background:#191919; }
+  .app-shell .map-sidebar .left-rail { inset-block-end:calc(var(--map-credits-height) + 10px); }
+  .app-shell[data-view="national"] .map-sidebar .left-rail { display:none; }
+  .map-reset-button { top:auto; bottom:calc(var(--map-credits-height) + 10px); left:10px; width:40px; height:40px; }
+  .app-shell .map-sidebar .geography-search { right:46px; }
+}
+
+:is(.metric-grid dd,.party-votes,.party-share,.national-number-cell,.national-mandate-cell,.national-summary-grid strong,.envelope-summary__result strong,.party-highlight-details strong) { font-family:var(--map-number-font); }
+.map-sidebar :is(button,select,strong,h2,h3), .map-sidebar .field > span, .map-sidebar .geography-search > label { font-weight:600; }
+
+@media(max-width:360px) {
+  .map-sidebar .metric-grid > div { padding-inline:6px; }
+  .map-sidebar .metric-grid dd { font-size:18px; }
+}

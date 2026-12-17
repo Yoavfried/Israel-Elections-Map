@@ -1,6 +1,6 @@
 # Israel Election Map Web App
 
-Local-first React/TypeScript client for the K17-K26 pipeline. Primary top-bar
+Local-first React/TypeScript client for the K17-K26 pipeline. Desktop sidebar
 views expose the geographic map, a single-party vote-share map, and complete
 national results, plus two-party comparison and coalition-results maps. The
 app does not read working CSV files at runtime. A build-time compiler validates
@@ -16,15 +16,21 @@ selection, and hash.
 
 The primary header uses the same three controls as the Knesset and Walking
 Distance maps: Home, Source (`CodeXml`), and Language. Its title stays on the
-physical left in both languages. The five analysis views, privacy link,
-accessibility control, and compact mobile menu are in the secondary row.
-Existing map, party, comparison, and coalition controls remain in their panels.
+physical left in both languages. At desktop widths of 1000px and above, the
+68px primary header sits above a map and a flush right sidebar: 400px wide, or
+360px at 1000–1199px. Analysis views, map controls, search, area results, privacy
+and accessibility live in this sidebar. National results keep a wide table in
+the main workspace. Below 1000px, the secondary row offers the compact menu,
+privacy and accessibility while search and selected results stay map-first.
 
 `public/map-header.css`, `public/map-header-manrope.ttf`, and
 `public/map-header-font-OFL.txt` are identical copies of the shared portfolio
 header assets. `src/main.tsx` loads the stylesheet after the app stylesheet.
-App-specific styles only fit the secondary controls and overlays around the
-measured header height. The canonical source repository is
+`public/map-ui.css`, the local Manrope 400/600 fonts, and local Heebo font and
+license are also copied exactly from the portfolio. The shared interface sets
+14px body text, 12px labels and 22px section titles, with Heebo for Hebrew and
+Manrope for numbers. `src/sidebar.css` arranges the responsive workspace.
+The canonical source repository is
 [`Yoavfried/Israel-Elections-Map`](https://github.com/Yoavfried/Israel-Elections-Map).
 
 Geographic views use an OSM-derived OpenFreeMap vector background by default.
@@ -54,6 +60,15 @@ administrative detail remain visible. The same footprint supplies an outer
 boundary in the neutral map, including the Jordan Valley edge. Maritime
 administrative extensions and northern Ghajar are excluded from this
 presentation geometry.
+
+Fresh, unselected map views start around Tel Aviv/Gush Dan at zoom 10.6 on
+desktop and 9.5 below 1000px. Search and area deep links retain priority.
+Changing an election, geography, basemap, analysis view or viewport does not
+reset an existing camera. Explicit desktop selections reveal their result in
+the sidebar; language and data updates do not move the sidebar scroll position.
+The map button restores the complete geographic extent. A shared bottom strip
+links OpenFreeMap, OpenMapTiles and OpenStreetMap in that order; automatic
+attribution controls are disabled to prevent duplicate provider credits.
 
 The portrait-mobile interface is map-first: it moves modes and selectors into
 a compact header menu, keeps map controls available, raises search above the

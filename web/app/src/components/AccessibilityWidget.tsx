@@ -57,10 +57,10 @@ function applyWidgetTheme(slot: HTMLElement | null) {
     }
 
 
-    :host { color-scheme: dark; color: #f1f0ed; font-family: Manrope, "Segoe UI", Arial, sans-serif; }
-    .anid-panel, .anid-trigger { font-family: Manrope, "Segoe UI", Arial, sans-serif; }
+    :host { color-scheme: dark; color: #f1f0ed; font-family: var(--map-ui-font, Manrope, Heebo, "Segoe UI", sans-serif); }
+    .anid-panel, .anid-trigger { font-family: var(--map-ui-font, Manrope, Heebo, "Segoe UI", sans-serif); }
     button, select, input { font-family: inherit; }
-    .anid-panel { color: #f1f0ed; background: #101010; border: 1px solid #494949; box-shadow: 0 12px 40px #0008; }
+    .anid-panel { top: ${Math.round((bounds?.bottom ?? 80) + 10)}px !important; right: 12px !important; bottom: auto !important; left: auto !important; max-height: calc(100dvh - ${Math.round((bounds?.bottom ?? 80) + 22)}px) !important; color: #f1f0ed; background: #101010; border: 1px solid #494949; box-shadow: 0 12px 40px #0008; }
     .anid-panel-header { color: #f1f0ed; background: #191919; border-bottom: 1px solid #383838; }
     .anid-panel-footer, .anid-category { border-color: #383838; }
     .anid-lang-select, .anid-lang-select option { color: #f1f0ed; background: #202020; border-color: #606060; color-scheme: dark; }
@@ -82,7 +82,7 @@ function applyWidgetTheme(slot: HTMLElement | null) {
     .anid-panel-body::-webkit-scrollbar-thumb { background: #606060; }
     :is(button, select, .anid-slider):focus-visible, .anid-toggle input:focus-visible + .anid-toggle-slider { outline: 2px solid #ededed; outline-offset: 2px; }
 
-    @media (max-width: 900px) {
+    @media (max-width: 999px) {
       .anid-panel {
         top: calc(var(--map-header-height, 130px) + 8px) !important;
         right: 12px !important;
@@ -97,7 +97,7 @@ function applyWidgetTheme(slot: HTMLElement | null) {
       }
     }
 
-    @media (max-width: 800px) {
+    @media (max-width: 999px) {
       .anid-panel {
         top: calc(var(--map-header-height, 130px) + 8px) !important;
         max-height: calc(100dvh - var(--map-header-height, 130px) - 20px) !important;
@@ -132,7 +132,7 @@ export function AccessibilityWidget({ language }: AccessibilityWidgetProps) {
     window.OpenNagishConfig = config
     const updateTheme = () => applyWidgetTheme(slotRef.current)
     const observer = new ResizeObserver(updateTheme)
-    const header = slotRef.current?.closest('header')
+    const header = slotRef.current?.closest('header') ?? document.querySelector('[data-map-header]')
     if (header) observer.observe(header)
     window.addEventListener('resize', updateTheme)
     const loadWidget = () => {
