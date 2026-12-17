@@ -263,7 +263,7 @@ export function MobileMenu({
               <House size={18} strokeWidth={2} aria-hidden="true" />
               <span>{translate(language, 'portfolioAction')}</span>
             </a>
-            <a href="https://github.com/Yoavfried/israel-election-map" target="_blank" rel="noreferrer">
+            <a href="https://github.com/Yoavfried/Israel-Elections-Map" target="_blank" rel="noreferrer">
               <CodeXml size={18} strokeWidth={2} aria-hidden="true" />
               <span>{translate(language, 'repositoryAction')}</span>
             </a>

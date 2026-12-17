@@ -32,6 +32,15 @@ Contributions should preserve source provenance and avoid inventing geographic p
 
 ## Change Checks
 
+- Keep the three shared files under `web/app/public/` (`map-header.css`,
+  `map-header-manrope.ttf`, and `map-header-font-OFL.txt`) byte-identical to the
+  shared map-header assets in the portfolio and Walking Distance applications.
+  Keep the primary row limited to title, Home, Source, and Language. Put
+  app-specific controls in the secondary toolbar or existing panels.
+- A clean map URL must open in English even after a Hebrew browser or stored
+  language preference. Explicit `?lang=he` must still open Hebrew. Language
+  switching must retain map state and deep-link parameters.
+
 - Data pipeline changes should run the affected Python stage and its downstream reconciliation checks.
 - Public-data changes should run `python scripts/build_public_data_release.py`
   and verify `public-data/v1/validation.json` plus the manifest checksums.

@@ -1,6 +1,7 @@
-import { useEffect } from 'react'
-import type { OpenNagishConfig, OpenNagishInstance } from 'open-nagish'
+import { useEffect, useRef } from 'react'
+import type { OpenNagishConfig } from 'open-nagish'
 import type { Language } from '../domain/schemas'
+import { synchronizeAccessibilityLanguage } from './accessibility-language'
 
 declare global {
   interface Window {
@@ -10,18 +11,19 @@ declare global {
 
 const themeStyleId = 'election-map-open-nagish-theme'
 
-function applyWidgetTheme() {
+function applyWidgetTheme(slot: HTMLElement | null) {
   const shadowRoot = document.getElementById('opennagish-widget')?.shadowRoot
   if (!shadowRoot) return
 
   const style = shadowRoot.getElementById(themeStyleId) ?? document.createElement('style')
   style.id = themeStyleId
+  const bounds = slot?.getBoundingClientRect()
   style.textContent = `
     .anid-trigger {
-      top: 15px !important;
+      top: ${bounds?.top ?? 15}px !important;
       right: auto !important;
       bottom: auto !important;
-      left: max(22px, env(safe-area-inset-left)) !important;
+      left: ${bounds?.left ?? 22}px !important;
       width: 42px !important;
       height: 42px !important;
       border: 1px solid #171a17 !important;
@@ -56,13 +58,13 @@ function applyWidgetTheme() {
 
     @media (max-width: 900px) {
       .anid-panel {
-        top: 138px !important;
+        top: calc(var(--map-header-height, 130px) + 8px) !important;
         right: 12px !important;
         bottom: auto !important;
         left: 12px !important;
         width: auto !important;
         max-width: none !important;
-        max-height: calc(100dvh - 150px) !important;
+        max-height: calc(100dvh - var(--map-header-height, 130px) - 20px) !important;
         overflow-y: auto !important;
         overscroll-behavior: contain !important;
         padding-bottom: max(12px, env(safe-area-inset-bottom)) !important;
@@ -70,13 +72,9 @@ function applyWidgetTheme() {
     }
 
     @media (max-width: 800px) {
-      .anid-trigger {
-        top: 10px !important;
-      }
-
       .anid-panel {
-        top: 66px !important;
-        max-height: calc(100dvh - 78px) !important;
+        top: calc(var(--map-header-height, 130px) + 8px) !important;
+        max-height: calc(100dvh - var(--map-header-height, 130px) - 20px) !important;
       }
     }
   `
@@ -89,30 +87,54 @@ interface AccessibilityWidgetProps {
 }
 
 export function AccessibilityWidget({ language }: AccessibilityWidgetProps) {
+  const slotRef = useRef<HTMLDivElement>(null)
+  const languageRef = useRef(language)
+
   useEffect(() => {
-    let instance: OpenNagishInstance | undefined
+    languageRef.current = language
+    window.OpenNagishConfig = { ...window.OpenNagishConfig, lang: language }
+    synchronizeAccessibilityLanguage(document.getElementById('opennagish-widget')?.shadowRoot, language)
+  }, [language])
+
+  useEffect(() => {
     let cancelled = false
     const config: OpenNagishConfig = {
       position: 'top-left',
-      lang: language === 'he' ? 'he' : 'en',
+      lang: languageRef.current,
     }
 
     window.OpenNagishConfig = config
-    void import('open-nagish')
-      .then(({ init }) => {
-        if (cancelled) return
-        instance = init(config)
-        applyWidgetTheme()
-      })
-      .catch((error: unknown) => {
-        console.error('OpenNagish failed to load', error)
-      })
+    const updateTheme = () => applyWidgetTheme(slotRef.current)
+    const observer = new ResizeObserver(updateTheme)
+    const header = slotRef.current?.closest('header')
+    if (header) observer.observe(header)
+    window.addEventListener('resize', updateTheme)
+    const loadWidget = () => {
+      // The ESM creates one page-global widget when imported. Calling init()
+      // again, or destroying it on locale changes, races its queued resize
+      // clamp timeout, which still dereferences the old trigger after destroy.
+      void import('open-nagish')
+        .then(() => {
+          if (cancelled) return
+          synchronizeAccessibilityLanguage(document.getElementById('opennagish-widget')?.shadowRoot, languageRef.current)
+          updateTheme()
+        })
+        .catch((error: unknown) => {
+          console.error('OpenNagish failed to load', error)
+        })
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', loadWidget, { once: true })
+    else loadWidget()
 
     return () => {
       cancelled = true
-      instance?.destroy()
+      observer.disconnect()
+      window.removeEventListener('resize', updateTheme)
+      document.removeEventListener('DOMContentLoaded', loadWidget)
+      // The package owns its global widget until page unload. Only this
+      // wrapper's listeners/observers are scoped to the React component.
     }
-  }, [language])
+  }, [])
 
-  return <div className="accessibility-slot" aria-hidden="true" />
+  return <div className="accessibility-slot" aria-hidden="true" ref={slotRef} />
 }

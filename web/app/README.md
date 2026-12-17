@@ -6,6 +6,27 @@ national results, plus two-party comparison and coalition-results maps. The
 app does not read working CSV files at runtime. A build-time compiler validates
 them and writes disposable web assets under `public/data/v2/`.
 
+## Interface defaults and shared header
+
+The interface opens in English unless the current URL explicitly contains
+`lang=he`. Stored language and browser locale are ignored at launch; saved
+election, geography, and basemap choices are retained. The language button
+updates the same map URL while preserving the current view, election, filters,
+selection, and hash.
+
+The primary header uses the same three controls as the Knesset and Walking
+Distance maps: Home, Source (`CodeXml`), and Language. Its title stays on the
+physical left in both languages. The five analysis views, privacy link,
+accessibility control, and compact mobile menu are in the secondary row.
+Existing map, party, comparison, and coalition controls remain in their panels.
+
+`public/map-header.css`, `public/map-header-manrope.ttf`, and
+`public/map-header-font-OFL.txt` are identical copies of the shared portfolio
+header assets. `src/main.tsx` loads the stylesheet after the app stylesheet.
+App-specific styles only fit the secondary controls and overlays around the
+measured header height. The canonical source repository is
+[`Yoavfried/Israel-Elections-Map`](https://github.com/Yoavfried/Israel-Elections-Map).
+
 Geographic views use an OSM-derived OpenFreeMap vector background by default.
 The map selector can switch to the original neutral background, and the choice
 is persisted with the other display preferences. Set

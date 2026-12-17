@@ -4,6 +4,18 @@ Bilingual interactive web application, ten-language crawlable result site, and
 reproducible data pipeline for exploring K17-K26 Knesset election results
 nationally, by locality, and by election-appropriate statistical area.
 
+The canonical source repository is
+[`Yoavfried/Israel-Elections-Map`](https://github.com/Yoavfried/Israel-Elections-Map).
+Clean interactive-map links open in English. `?lang=he` explicitly opens the
+Hebrew interface; saved language choices and browser locale do not override a
+clean link. Saved election, geography, and basemap preferences still apply.
+
+The map shares a compact black header with the Knesset and Walking Distance
+maps: project title on the physical left, then Home, Source, and Language
+actions on the physical right. Its five views, accessibility, privacy, and
+mobile-menu controls remain available in the secondary toolbar. Election data,
+party colors, and the map's analytical behavior are unchanged by this header.
+
 The map includes offline election-aware search across Hebrew and English
 locality names, statistical areas, historical names, reviewed aliases, and
 geography codes. Exact numbered-address lookup adds a network-assisted

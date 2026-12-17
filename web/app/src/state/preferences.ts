@@ -1,4 +1,4 @@
-import { BasemapModeSchema, GeographyModeSchema, LanguageSchema } from '../domain/schemas'
+import { BasemapModeSchema, GeographyModeSchema } from '../domain/schemas'
 import type { BasemapMode, GeographyMode, Language } from '../domain/schemas'
 
 const STORAGE_KEY = 'israel-election-map:preferences:v1'
@@ -15,9 +15,9 @@ interface StorageLike {
   setItem(key: string, value: string): void
 }
 
-export function defaultPreferences(browserLanguage = 'en'): AppPreferences {
+export function defaultPreferences(_browserLanguage = 'en'): AppPreferences {
   return {
-    language: browserLanguage.toLowerCase().startsWith('he') ? 'he' : 'en',
+    language: 'en',
     electionId: 'K26',
     geographyMode: 'statistical-area',
     basemapMode: 'vector',
@@ -40,7 +40,9 @@ export function loadPreferences(
     }
     const parsed = JSON.parse(raw) as Record<string, unknown>
     return {
-      language: LanguageSchema.catch(defaults.language).parse(parsed.language),
+      // A clean link always opens in English. An explicit URL language is
+      // applied separately, while the other saved map preferences still load.
+      language: defaults.language,
       electionId:
         typeof parsed.electionId === 'string' && /^K\d+$/.test(parsed.electionId)
           ? parsed.electionId

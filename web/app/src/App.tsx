@@ -1,5 +1,5 @@
 import { CodeXml, House, Languages, Shield } from 'lucide-react'
-import { lazy, Suspense, useEffect, useMemo, useState } from 'react'
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import { AccessibilityWidget } from './components/AccessibilityWidget'
 import { ControlPanel } from './components/ControlPanel'
 import { CoalitionPanel } from './components/CoalitionPanel'
@@ -58,9 +58,10 @@ const storage = safeStorage()
 export default function App() {
   const [initialMapLink] = useState(() => parseMapLinkSearch(window.location.search))
   const [preferences, setPreferences] = useState(() =>
-    applyMapLinkPreferences(loadPreferences(storage, navigator.language), initialMapLink),
+    applyMapLinkPreferences(loadPreferences(storage), initialMapLink),
   )
   const [catalogState, setCatalogState] = useState<Loadable<AppCatalog>>({ status: 'loading' })
+  const headerRef = useRef<HTMLElement>(null)
   const [resultsState, setResultsState] = useState<Loadable<ElectionResults>>({ status: 'loading' })
   const [nationalResultsState, setNationalResultsState] = useState<Loadable<NationalResults>>({
     status: 'loading',
@@ -210,6 +211,16 @@ export default function App() {
     document.documentElement.dir = language === 'he' ? 'rtl' : 'ltr'
     document.title = translate(language, 'appTitle')
   }, [language])
+
+  useEffect(() => {
+    const header = headerRef.current
+    if (catalogState.status !== 'ready' || !header) return
+    const measure = () => document.documentElement.style.setProperty('--map-header-height', `${header.getBoundingClientRect().height}px`)
+    measure()
+    const observer = new ResizeObserver(measure)
+    observer.observe(header)
+    return () => observer.disconnect()
+  }, [catalogState.status])
 
   const results =
     resultsState.status === 'ready' &&
@@ -565,16 +576,13 @@ export default function App() {
 
   return (
     <main className="app-shell" data-language={language} data-view={activeView}>
-      <header className="app-header">
-        <AccessibilityWidget language={language} />
-        <PrimaryTabs
-          activeView={activeView}
-          language={language}
-          onChange={handleViewChange}
-        />
-        <div className="header-actions">
+      <header className="app-header" data-map-header ref={headerRef}>
+        <div data-map-header-primary>
+        <h1 data-map-header-title dir="auto">{translate(language, 'appTitle')}</h1>
+        <div className="header-actions" data-map-header-actions>
           <a
             className="header-icon-link"
+            data-map-header-action="home"
             href="https://yoavfried.com/"
             aria-label={translate(language, 'portfolioAction')}
             title={translate(language, 'portfolioAction')}
@@ -583,7 +591,8 @@ export default function App() {
           </a>
           <a
             className="header-icon-link"
-            href="https://github.com/Yoavfried/israel-election-map"
+            data-map-header-action="source"
+            href="https://github.com/Yoavfried/Israel-Elections-Map"
             target="_blank"
             rel="noreferrer"
             aria-label={translate(language, 'repositoryAction')}
@@ -591,6 +600,20 @@ export default function App() {
           >
             <CodeXml size={19} strokeWidth={2} aria-hidden="true" />
           </a>
+          <button className="language-toggle" data-map-header-action="language" type="button" onClick={toggleLanguage} aria-label={language === 'en' ? 'Switch to Hebrew' : 'מעבר לאנגלית'} title={language === 'en' ? 'Switch to Hebrew' : 'מעבר לאנגלית'}>
+            <Languages size={19} strokeWidth={2} aria-hidden="true" />
+            <span lang={language === 'en' ? 'he' : 'en'} dir={language === 'en' ? 'rtl' : 'ltr'}>{translate(language, 'languageAction')}</span>
+          </button>
+        </div>
+        </div>
+        <div data-map-header-controls>
+          <PrimaryTabs
+            activeView={activeView}
+            language={language}
+            onChange={handleViewChange}
+          />
+          <div className="map-secondary-actions">
+          <AccessibilityWidget language={language} />
           <a
             className="header-icon-link"
             href={`${import.meta.env.BASE_URL}privacy.html?lang=${language}`}
@@ -599,10 +622,6 @@ export default function App() {
           >
             <Shield size={19} strokeWidth={2} aria-hidden="true" />
           </a>
-          <button className="language-toggle" type="button" onClick={toggleLanguage}>
-            <Languages size={18} strokeWidth={2} aria-hidden="true" />
-            <span>{translate(language, 'languageAction')}</span>
-          </button>
           <MobileMenu
             language={language}
             activeView={activeView}
@@ -625,6 +644,7 @@ export default function App() {
             onFirstPartyChange={handleComparisonFirstChange}
             onSecondPartyChange={handleComparisonSecondChange}
           />
+          </div>
         </div>
       </header>
 

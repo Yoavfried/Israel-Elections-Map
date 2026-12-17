@@ -1809,9 +1809,9 @@ select:focus-visible {
   .mobile-menu__scrim {
     position: fixed;
     z-index: 38;
-    inset: 58px 0 0;
+    inset: var(--map-header-height, 130px) 0 0;
     inline-size: 100%;
-    block-size: calc(100dvh - 58px);
+    block-size: calc(100dvh - var(--map-header-height, 130px));
     padding: 0;
     border: 0;
     background: rgba(23, 26, 23, 0.38);
@@ -1821,11 +1821,11 @@ select:focus-visible {
   .mobile-menu__panel {
     position: fixed;
     z-index: 39;
-    inset-block-start: 58px;
+    inset-block-start: var(--map-header-height, 130px);
     inset-inline: 0;
     display: grid;
     gap: 0;
-    max-block-size: calc(100dvh - 58px);
+    max-block-size: calc(100dvh - var(--map-header-height, 130px));
     padding: 4px 14px max(18px, env(safe-area-inset-bottom));
     overflow-y: auto;
     overscroll-behavior: contain;
@@ -2416,4 +2416,25 @@ select:focus-visible {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
   }
+}
+/* App-specific controls fit below the identical shared primary header. */
+[data-map-header-controls] .primary-tabs {
+  flex: 1 1 650px;
+  min-inline-size: 0;
+  inline-size: auto;
+  justify-self: auto;
+  border-color: #393939;
+  background: transparent;
+}
+[data-map-header-controls] .primary-tab { color: #b3b3ac; }
+[data-map-header-controls] .primary-tab:hover { color: #fff; background: #232323; }
+[data-map-header-controls] .primary-tab--active { color: #111; background: #ededdf; box-shadow: none; }
+.map-secondary-actions { display: flex; align-items: center; gap: 8px; margin-inline-start: auto; }
+.map-secondary-actions .accessibility-slot { flex: 0 0 42px; }
+.map-secondary-actions > .header-icon-link { display: inline-flex; align-items: center; justify-content: center; color: inherit; border-color: #454545; }
+.map-secondary-actions > .header-icon-link:hover { color: #fff; background: #232323; }
+@media (max-width: 800px) {
+  [data-map-header-controls] { justify-content: flex-end; }
+  [data-map-header-controls] .primary-tabs { display: none; }
+  .map-secondary-actions .mobile-menu__trigger { color: #ededdf; border-color: #454545; background: #191919; }
 }

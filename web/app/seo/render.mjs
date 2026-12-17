@@ -25,7 +25,7 @@ const COALITION_ELECTIONS = ELECTIONS.filter((election) => coalitionDefinitions[
 
 const DATA_ROOT = 'data/v2/'
 const PORTFOLIO_URL = `${CANONICAL_ORIGIN}/`
-const REPOSITORY_URL = 'https://github.com/Yoavfried/israel-election-map'
+const REPOSITORY_URL = 'https://github.com/Yoavfried/Israel-Elections-Map'
 const VOTER_INFO_URL = 'https://www.gov.il/he/pages/26elections-info'
 const OPEN_GRAPH_LOCALES = {
   he: 'he_IL', en: 'en_US', fr: 'fr_FR', es: 'es_ES', ru: 'ru_RU',
@@ -222,7 +222,7 @@ function renderHomePage(languageCode) {
       '@context': 'https://schema.org', '@type': 'Dataset',
       name: t(languageCode, 'homeH1'), description: t(languageCode, 'homeDescription'),
       url: canonicalUrl(languageCode), inLanguage: LANGUAGE_BY_CODE.get(languageCode).hreflang,
-      license: 'https://github.com/Yoavfried/israel-election-map/blob/main/LICENSE-DATA',
+      license: 'https://github.com/Yoavfried/Israel-Elections-Map/blob/main/LICENSE-DATA',
       temporalCoverage: '2006/2026', spatialCoverage: 'Israel',
       creator: { '@type': 'Person', name: 'Yoav Fried' },
     },
@@ -770,7 +770,7 @@ function datasetStructuredData(languageCode, suffix, name, description, year) {
     '@context': 'https://schema.org', '@type': 'Dataset', name, description,
     url: canonicalUrl(languageCode, suffix), inLanguage: LANGUAGE_BY_CODE.get(languageCode).hreflang,
     temporalCoverage: year, spatialCoverage: 'Israel', dateModified: BUILD_DATE,
-    license: 'https://github.com/Yoavfried/israel-election-map/blob/main/LICENSE-DATA', creator: { '@type': 'Person', name: 'Yoav Fried' },
+    license: 'https://github.com/Yoavfried/Israel-Elections-Map/blob/main/LICENSE-DATA', creator: { '@type': 'Person', name: 'Yoav Fried' },
   }
 }
 

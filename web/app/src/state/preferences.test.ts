@@ -14,11 +14,12 @@ class MemoryStorage {
 }
 
 describe('preferences', () => {
-  it('uses Hebrew for a Hebrew browser locale', () => {
-    expect(defaultPreferences('he-IL').language).toBe('he')
+  it('opens clean links in English regardless of the browser locale', () => {
+    expect(defaultPreferences('he-IL').language).toBe('en')
+    expect(defaultPreferences('en-US').language).toBe('en')
   })
 
-  it('round-trips only the versioned UI preferences', () => {
+  it('restores map preferences without allowing a stored locale to replace English', () => {
     const storage = new MemoryStorage()
     savePreferences(storage, {
       language: 'he',
@@ -28,7 +29,7 @@ describe('preferences', () => {
     })
 
     expect(loadPreferences(storage, 'en')).toEqual({
-      language: 'he',
+      language: 'en',
       electionId: 'K22',
       geographyMode: 'locality',
       basemapMode: 'neutral',

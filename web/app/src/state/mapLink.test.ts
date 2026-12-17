@@ -4,8 +4,20 @@ import {
   buildMapLinkSearch,
   parseMapLinkSearch,
 } from './mapLink'
+import { loadPreferences } from './preferences'
 
 describe('map deep links', () => {
+  it('honors explicit Hebrew while a clean URL ignores stored and browser Hebrew', () => {
+    const preferences = loadPreferences({
+      getItem: () => JSON.stringify({ language: 'he', electionId: 'K22', geographyMode: 'locality', basemapMode: 'neutral' }),
+      setItem: () => {},
+    }, 'he-IL')
+    expect(applyMapLinkPreferences(preferences, parseMapLinkSearch(''))).toEqual({
+      language: 'en', electionId: 'K22', geographyMode: 'locality', basemapMode: 'neutral',
+    })
+    expect(applyMapLinkPreferences(preferences, parseMapLinkSearch('?lang=he'))).toMatchObject({ language: 'he' })
+  })
+
   it('accepts the newly configured K26 election and overrides a stored older election', () => {
     const link = parseMapLinkSearch('?election=K26&mode=locality&lang=en')
     expect(link.electionId).toBe('K26')
