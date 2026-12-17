@@ -8,10 +8,9 @@ import type {
   GeoJSONSource,
   LineLayerSpecification,
   Map as MapLibreMap,
-  SymbolLayerSpecification,
 } from 'maplibre-gl'
 import 'maplibre-gl/dist/maplibre-gl.css'
-import { basemapStyle, MAP_CONTEXT_ATTRIBUTION } from '../config/basemaps'
+import { basemapStyle, isBasemapTextLayer, MAP_CONTEXT_ATTRIBUTION, neutralBasemap } from '../config/basemaps'
 import { ensureRtlTextSupport } from '../config/rtlText'
 import {
   buildBackgroundPolygonVisibilityFilter,
@@ -61,10 +60,10 @@ const BACKDROP_FILL_LAYER_ID = 'election-backdrop-fill'
 const BASEMAP_MASK_LAYER_ID = 'basemap-outside-mask-fill'
 const MAP_CONTEXT_LINE_LAYER_ID = 'map-context-boundary'
 const PARTY_CIRCLE_LAYER_ID = 'party-vote-circles-layer'
-const GEOGRAPHY_BORDER_COLOR = '#4f5651'
+const GEOGRAPHY_BORDER_COLOR = '#666666'
 const UNMAPPED_AREA_FILL_OPACITY = 0.58
 const REMOTE_STYLE_LOAD_TIMEOUT_MS = 8_000
-const BASEMAP_OUTSIDE_COLOR = '#c2c8ca'
+const BASEMAP_OUTSIDE_COLOR = '#090909'
 const SUPPRESSED_BASEMAP_LABELS = [
   'Israel',
   'ISRAEL',
@@ -216,7 +215,6 @@ export default function MapCanvas({
     try {
       const map = new maplibregl.Map({
         container: containerRef.current,
-        style: basemapStyle(activeBasemapModeRef.current),
         center: [35.05, 31.55],
         zoom: 6.4,
         minZoom: 5.4,
@@ -252,6 +250,12 @@ export default function MapCanvas({
         if (event.error && isElectionSource(sourceId)) {
           setMapError(event.error.message)
         }
+      })
+      // Native style loading resolves custom relative assets and cancels stale
+      // requests on a mode switch. Only base layers pass through this transform.
+      map.setStyle(basemapStyle(activeBasemapModeRef.current), {
+        diff: false,
+        transformStyle: (_previous, next) => neutralBasemap(next),
       })
     } catch (error) {
       setMapError(error instanceof Error ? error.message : String(error))
@@ -305,7 +309,10 @@ export default function MapCanvas({
     }
 
     try {
-      map.setStyle(basemapStyle(basemapMode), { diff: false })
+      map.setStyle(basemapStyle(basemapMode), {
+        diff: false,
+        transformStyle: (_previous, next) => neutralBasemap(next),
+      })
     } catch (error) {
       if (isRemoteBasemap(basemapMode)) {
         onBasemapModeChangeRef.current('neutral')
@@ -441,6 +448,8 @@ export default function MapCanvas({
         type: 'geojson',
         data: basemapMaskGeometryUrl,
       })
+      // The dark style interleaves road symbols and geometry. Keep the mask
+      // above every base layer so outside roads and labels remain hidden.
       map.addLayer(
         {
           id: BASEMAP_MASK_LAYER_ID,
@@ -452,7 +461,6 @@ export default function MapCanvas({
             'fill-opacity': 1,
           },
         },
-        basemapLabelAnchor,
       )
     }
 
@@ -512,7 +520,7 @@ export default function MapCanvas({
         'line-color': [
           'case',
           ['boolean', ['feature-state', 'selected'], false],
-          '#151815',
+          '#f1f0ed',
           GEOGRAPHY_BORDER_COLOR,
         ],
         'line-width': [
@@ -597,7 +605,7 @@ export default function MapCanvas({
         'line-color': [
           'case',
           ['boolean', ['feature-state', 'selected'], false],
-          '#151815',
+          '#f1f0ed',
           GEOGRAPHY_BORDER_COLOR,
         ],
         'line-width': [
@@ -658,7 +666,7 @@ export default function MapCanvas({
         'circle-stroke-color': [
           'case',
           ['boolean', ['feature-state', 'selected'], false],
-          '#151815',
+          '#f1f0ed',
           '#faf8f1',
         ],
         'circle-stroke-width': [
@@ -683,7 +691,7 @@ export default function MapCanvas({
         'circle-stroke-color': [
           'case',
           ['boolean', ['get', 'selected'], false],
-          '#151815',
+          '#f1f0ed',
           ['to-color', ['get', 'strokeColor']],
         ],
         'circle-stroke-opacity': 0.64,
@@ -976,7 +984,7 @@ export default function MapCanvas({
       return
     }
 
-    const marker = new maplibregl.Marker({ color: '#1c6457' })
+    const marker = new maplibregl.Marker({ color: '#ededed' })
       .setLngLat(addressMarker.coordinates)
       .addTo(map)
     const markerElement = marker.getElement()
@@ -1025,8 +1033,6 @@ export default function MapCanvas({
   )
 }
 
-const BASEMAP_NAME_LAYER_PATTERN = /(airport|label|name|poi)/
-
 const SUPPRESSED_BASEMAP_LABEL_FILTER = [
   'all',
   ...BASEMAP_LABEL_NAME_FIELDS.map((field) => [
@@ -1063,11 +1069,7 @@ function localizeBasemapLabels(
         ]
 
   for (const layer of map.getStyle()?.layers ?? []) {
-    if (layer.type !== 'symbol' || !BASEMAP_NAME_LAYER_PATTERN.test(layer.id)) {
-      continue
-    }
-    const symbolLayer = layer as SymbolLayerSpecification
-    if (symbolLayer.source !== 'openmaptiles' || !symbolLayer.layout?.['text-field']) {
+    if (!isBasemapTextLayer(layer)) {
       continue
     }
     map.setLayoutProperty(layer.id, 'text-field', textField)

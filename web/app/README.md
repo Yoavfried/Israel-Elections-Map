@@ -28,11 +28,15 @@ measured header height. The canonical source repository is
 [`Yoavfried/Israel-Elections-Map`](https://github.com/Yoavfried/Israel-Elections-Map).
 
 Geographic views use an OSM-derived OpenFreeMap vector background by default.
-The map selector can switch to the original neutral background, and the choice
-is persisted with the other display preferences. Set
+The map selector can switch to a network-independent dark neutral background.
+The choice is persisted with the other display preferences. Set
 `VITE_VECTOR_BASEMAP_STYLE_URL` at build time to replace the default
-`https://tiles.openfreemap.org/styles/positron` style without changing the
-election layers or result IDs. Hebrew and Arabic vector labels use the pinned,
+`https://tiles.openfreemap.org/styles/dark` style without changing the
+election layers or result IDs. Remote base layers receive the same neutral
+black/gray palette as Walking Distance before any election layers are added.
+The UI, loading/fallback views, accessibility panel, privacy page, and SEO pages
+use matching dark Manrope styling. Party colors and all vote/comparison ramps
+keep their data semantics. Hebrew and Arabic vector labels use the pinned,
 locally served MapLibre RTL text plugin; `VITE_RTL_TEXT_PLUGIN_URL` can replace
 that asset URL for a downstream build.
 

@@ -1,27 +1,30 @@
 <!doctype html>
-<html lang="he" dir="rtl">
+<html lang="en" dir="ltr">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <meta name="theme-color" content="#f7f4eb" />
+    <meta name="theme-color" content="#090909" />
     <link rel="icon" href="./favicon.svg?v=20261217" type="image/svg+xml" />
     <meta
       name="description"
       content="Privacy notice for the Israel Election Map, including address search, map services, local storage, and future advertising."
     />
-    <title>הודעת פרטיות | Privacy Notice</title>
+    <title>Privacy Notice | Israeli Election Map</title>
     <style>
+      @font-face { font-family: Manrope; src: url("./map-manrope-regular.ttf") format("truetype"); font-weight: 400; font-display: swap; }
+      @font-face { font-family: Manrope; src: url("./map-header-manrope.ttf") format("truetype"); font-weight: 600; font-display: swap; }
       :root {
-        color: #171a17;
-        background: #f4f1e8;
-        font-family: "Segoe UI", Arial, sans-serif;
+        color-scheme: dark;
+        color: #f1f0ed;
+        background: #090909;
+        font-family: Manrope, "Segoe UI", Arial, sans-serif;
         font-synthesis: none;
         text-rendering: optimizeLegibility;
-        --paper: #faf8f1;
-        --ink: #171a17;
-        --muted: #69706a;
-        --line: rgba(23, 26, 23, 0.16);
-        --accent: #1c6457;
+        --paper: #202020;
+        --ink: #f1f0ed;
+        --muted: #a6a6a6;
+        --line: #383838;
+        --accent: #ededed;
       }
 
       * {
@@ -32,7 +35,7 @@
         min-width: 320px;
         min-height: 100vh;
         margin: 0;
-        background: #f4f1e8;
+        background: #090909;
         font-size: 0.9375rem;
         line-height: 1.65;
       }
@@ -43,7 +46,7 @@
       }
 
       a:focus-visible {
-        outline: 3px solid rgba(28, 100, 87, 0.32);
+        outline: 3px solid #ededed;
         outline-offset: 3px;
       }
 
@@ -58,7 +61,7 @@
         min-height: 64px;
         padding: 10px max(20px, env(safe-area-inset-right)) 10px max(20px, env(safe-area-inset-left));
         border-bottom: 1px solid var(--line);
-        background: rgba(247, 244, 235, 0.97);
+        background: rgba(9, 9, 9, 0.97);
       }
 
       .back-link {
@@ -73,7 +76,7 @@
         padding: 3px;
         border: 1px solid var(--line);
         border-radius: 8px;
-        background: rgba(23, 26, 23, 0.04);
+        background: #101010;
       }
 
       .language-switch a {
@@ -89,7 +92,7 @@
       .language-switch a[aria-current="page"] {
         color: var(--ink);
         background: var(--paper);
-        box-shadow: 0 1px 4px rgba(23, 26, 23, 0.12);
+        box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
       }
 
       main {
@@ -144,7 +147,7 @@
       .status {
         padding: 14px 16px;
         border-inline-start: 4px solid var(--accent);
-        background: rgba(28, 100, 87, 0.07);
+        background: #191919;
       }
 
       @media (max-width: 560px) {
@@ -174,7 +177,7 @@
   </head>
   <body>
     <header class="privacy-header">
-      <a class="back-link" href="./" data-back-he="חזרה למפה" data-back-en="Back to map">חזרה למפה</a>
+      <a class="back-link" href="./" data-back-he="חזרה למפה" data-back-en="Back to map">Back to map</a>
       <nav class="language-switch" aria-label="Language">
         <a href="?lang=he" data-language-link="he">עברית</a>
         <a href="?lang=en" data-language-link="en">English</a>
@@ -182,7 +185,7 @@
     </header>
 
     <main>
-      <article lang="he" dir="rtl" data-language-panel="he">
+      <article lang="he" dir="rtl" data-language-panel="he" hidden>
         <h1>הודעת פרטיות</h1>
         <p class="updated">עודכן לאחרונה: 27 באוגוסט 2026</p>
         <p class="summary">
@@ -272,7 +275,7 @@
         </section>
       </article>
 
-      <article lang="en" dir="ltr" data-language-panel="en" hidden>
+      <article lang="en" dir="ltr" data-language-panel="en">
         <h1>Privacy Notice</h1>
         <p class="updated">Last updated: 27 August 2026</p>
         <p class="summary">
@@ -375,7 +378,7 @@
       const requestedLanguage = new URLSearchParams(window.location.search).get('lang')
       const language = requestedLanguage === 'en' || requestedLanguage === 'he'
         ? requestedLanguage
-        : navigator.language.toLowerCase().startsWith('he') ? 'he' : 'en'
+        : 'en'
 
       document.documentElement.lang = language
       document.documentElement.dir = language === 'he' ? 'rtl' : 'ltr'

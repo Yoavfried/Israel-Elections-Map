@@ -29,9 +29,10 @@ uses a reviewed election-specific member list to map the combined local vote
 share of the first coalition, or the outgoing transitional coalition when no
 government was formed.
 The geographic views can place those election layers over a localized,
-OSM-derived vector street map, with the original neutral background retained
-as a persisted offline-friendly fallback. Single-party mode can switch from
-area fills to vote circles: color represents local vote share and circle area
+OSM-derived dark vector street map. Its neutral black/gray context and Manrope
+interface match Walking Distance, with a dark network-independent background
+retained as a persisted offline-friendly fallback. Single-party mode can switch
+from area fills to vote circles: color represents local vote share and circle area
 represents absolute party votes. Color is capped at the positive-share 95th
 percentile; circle size uses one party-independent scale capped at the 99th
 percentile of each area's leading-party vote total and a smaller maximum radius

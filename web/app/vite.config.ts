@@ -17,6 +17,11 @@ export default defineConfig(({ mode }) => ({
       },
     ],
   },
+  // This aliased dependency is a URL asset, not an executable app module.
+  // Prebundling it would return the plugin's module object instead of its URL.
+  optimizeDeps: {
+    exclude: ['rtl-text-plugin?url'],
+  },
   build: {
     sourcemap: mode !== 'deployment',
     // MapLibre is intentionally isolated behind React.lazy; its minified chunk is about 1.03 MB.
